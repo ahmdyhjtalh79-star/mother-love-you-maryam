@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>روزت مبارک مریم</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Vazirmatn', Tahoma, sans-serif; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #1a0b2e; }
+
+        /* ویدیو پس‌زمینه */
+        .bg-video {
+            position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            object-fit: cover; z-index: 0; pointer-events: none;
+        }
+        
+        /* لایه رنگ بنفش */
+        .overlay {
+            position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh; z-index: 1;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(255,140,0,0.06) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(220,20,60,0.05) 0%, transparent 45%),
+                radial-gradient(circle at 70% 15%, rgba(255,182,193,0.02) 0%, transparent 30%),
+                linear-gradient(135deg,
+                    rgba(75,0,130,0.45) 0%,
+                    rgba(106,13,173,0.40) 50%,
+                    rgba(48,0,90,0.50) 100%);
+        }
+
+        /* پیام بالای صفحه */
+        .top-message {
+            position: fixed; top: 6%; left: 50%;
+            transform: translateX(-50%);
+            width: 90%; max-width: 800px;
+            text-align: center; z-index: 10;
+        }
+        #typing-text {
+            color: #fff; font-size: clamp(28px, 6vw, 64px);
+            font-weight: 800; letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(255,140,0,0.9), 0 0 30px rgba(220,20,60,0.7), 0 0 60px rgba(138,43,226,1);
+            min-height: 1.2em; white-space: nowrap;
+        }
+        #typing-text::after {
+            content: ""; display: inline-block;
+            width: 4px; height: 0.9em; background: #ff8c00;
+            margin-right: 6px; vertical-align: middle;
+            animation: blink 0.8s infinite; border-radius: 2px;
+        }
+        @keyframes blink { 0%,50%{opacity:1;} 51%,100%{opacity:0;} }
+
+        /* دکمه شروع */
+        .controls {
+            position: fixed; bottom: 30px; right: 30px;
+            display: flex; gap: 15px; z-index: 100;
+        }
+        button {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #ff8c00, #d6336c);
+            color: #fff; border: none; border-radius: 50px;
+            font-size: 16px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 0 25px rgba(255,140,0,0.6);
+            font-family: inherit; transition: transform 0.3s, opacity 0.5s;
+        }
+        button:hover { transform: scale(1.08); }
+        button.hide { opacity: 0; pointer-events: none; }
+
+        @media (max-width: 600px) {
+            .top-message { top: 8%; }
+            #typing-text { white-space: normal; line-height: 1.4; }
+            .controls { bottom: 20px; right: 20px; flex-direction: column; }
+            button { padding: 12px 24px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ویدیو پس‌زمینه -->
+    <video id="bg-video" class="bg-video" autoplay muted loop playsinline preload="auto">
+        <source src="mother2.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+
+    <!-- پیام تبریک -->
+    <div class="top-message">
+        <h1 id="typing-text"></h1>
+    </div>
+
+    <!-- دکمه شروع صدا -->
+    <div class="controls">
+        <button id="start-btn">🎵 پخش آهنگ</button>
+    </div>
+
+    <audio id="player" preload="auto"></audio>
+
+    <script>
+        // لیست آهنگ‌ها (اسم دقیق فایل‌ها رو اینجا گذاشتم)
+        const songs = [
+            "mother.m4a",
+            "mother1.mp3",
+            "mother3.mp3",
+            "mother4.mp3",
+            "mother5.mp3"
+        ];
+
+        const message = "روزت مبارک مریم!";
+        
+        let currentSong = 0;
+        const player = document.getElementById('player');
+        const video = document.getElementById('bg-video');
+        const startBtn = document.getElementById('start-btn');
+
+        // پخش ویدیو
+        video.muted = true;
+        video.play().catch(() => {
+            document.addEventListener('click', () => video.play(), { once: true });
+        });
+
+        // پخش آهنگ‌ها
+        function playNext() {
+            if (songs.length === 0) return;
+            if (currentSong >= songs.length) currentSong = 0;
+            player.src = songs[currentSong];
+            player.play().catch(() => {});
+            currentSong++;
+        }
+        player.addEventListener('ended', playNext);
+
+        startBtn.addEventListener('click', () => {
+            startBtn.classList.add('hide');
+            playNext();
+        });
+
+        // افکت تایپ
+        const typingEl = document.getElementById('typing-text');
+        let index = 0;
+        function typeWriter() {
+            if (index < message.length) {
+                typingEl.textContent += message.charAt(index);
+                index++;
+                setTimeout(typeWriter, 150);
+            } else {
+                setTimeout(() => {
+                    typingEl.textContent = "";
+                    index = 0;
+                    typeWriter();
+                }, 3000);
+            }
+        }
+        window.addEventListener('load', () => setTimeout(typeWriter, 800));
+    </script>
+</body>
+</html>
